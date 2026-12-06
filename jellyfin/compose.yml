@@ -1,0 +1,68 @@
+version: "3.5"
+
+services:
+  jellyfin:
+    container_name: jellyfin
+    image: ghcr.io/jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771
+    restart: on-failure:5
+    user: ${PUID:?}:${PGID:?}
+    group_add:
+      - "${RENDER_GID:?}"
+    read_only: true
+    cap_drop:
+      - ALL
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+    tmpfs:
+      # NOTE: the image declares /cache as a volume, mount an empty tmpfs on it
+      #       so that docker does not create an anonymous volume on each run
+      #       (only the fontconfig cache is stored there)
+      - /cache:mode=770,size=100M,uid=${PUID:?},gid=${PGID:?}
+      - /tmp:mode=770,noexec,size=500M,uid=${PUID:?},gid=${PGID:?}
+    volumes:
+      - ./volumes/config:/config
+      - ~/files/movies:/data/movies:ro
+      - ~/files/series:/data/series:ro
+      - ~/files/music:/data/music:ro
+      - ~/files/videos:/data/videos:ro
+      - ~/files/photos:/data/photos:ro
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -sf
+        - http://localhost:8096/health
+      interval: 5s
+      timeout: 4s
+      retries: 4
+      start_period: 30s
+    environment:
+      # General
+      - TZ=Europe/Paris
+      - PUID=${PUID:?}
+      - PGID=${PGID:?}
+      # NGINX + LETSENCRYPT
+      - VIRTUAL_PORT=8096
+      - VIRTUAL_HOST=${APP_DOMAIN:?}
+      - LETSENCRYPT_HOST=${APP_DOMAIN:?}
+      # APP
+      # NOTE: required for read-only filesystem, see:
+      #       https://stackoverflow.com/questions/74447989/failed-to-create-coreclr-hresult-0x80004005#comment131446515_74489
+      - COMPlus_EnableDiagnostics=0
+      # NOTE: the image defaults spread the data directories at the root of
+      #       /config and store the cache in a separate /cache directory,
+      #       keep everything inside the /config volume instead
+      - JELLYFIN_DATA_DIR=/config/data
+      - JELLYFIN_CONFIG_DIR=/config
+      - JELLYFIN_LOG_DIR=/config/log
+      - JELLYFIN_CACHE_DIR=/config/cache
+      - JELLYFIN_PublishedServerUrl=https://${APP_DOMAIN:?}
+    networks:
+      - proxy
+      - arr
+
+networks:
+  proxy:
+    external: true
+  arr:
+    external: true
