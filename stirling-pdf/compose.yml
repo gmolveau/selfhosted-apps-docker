@@ -26,6 +26,9 @@ services:
       - SECURITY_ENABLE_LOGIN=true
       - SECURITY_INITIALLOGIN_USERNAME=${SECURITY_INITIALLOGIN_USERNAME}
       - SECURITY_INITIALLOGIN_PASSWORD=${SECURITY_INITIALLOGIN_PASSWORD}
+    volumes:
+      - ./volumes/configs:/configs
+      - ./volumes/storage:/storage
     networks:
       - proxy
 
