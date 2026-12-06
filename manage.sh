@@ -18,7 +18,6 @@ UP_APPS=(
     "transmission" # depends_on gluetun
     "torrensearch" # depends_on gluetun
     "seer"
-    "h5ai"
     "it-tools"
     "nextcloud-collabora"
     "nginx-static"
@@ -54,7 +53,6 @@ DOWN_APPS=(
     "prowlarr"     # depends_on gluetun
     "transmission" # depends_on gluetun
     "gluetun"
-    "h5ai"
     "it-tools"
     "nextcloud-collabora"
     "nginx-static"
