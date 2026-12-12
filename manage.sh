@@ -22,7 +22,6 @@ UP_APPS=(
     "nextcloud-collabora"
     "nginx-static"
     "jellyfin"
-    "plexmediaserver"
     "stirling-pdf"
     "wallabag"
 )
@@ -57,7 +56,6 @@ DOWN_APPS=(
     "nextcloud-collabora"
     "nginx-static"
     "jellyfin"
-    "plexmediaserver"
     "stirling-pdf"
     "wallabag"
     # nginx proxy in last
