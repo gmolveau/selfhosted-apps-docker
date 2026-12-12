@@ -14,6 +14,11 @@ services:
       - NET_ADMIN
       - CAP_NET_RAW # NOTE: allow ping
       - CHOWN # NOTE: fix /gluetun files ownership
+    logging:
+      driver: "local"
+      options:
+        max-file: "5"
+        max-size: "10m"
     devices:
       - /dev/net/tun:/dev/net/tun
     volumes:

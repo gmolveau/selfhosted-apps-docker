@@ -4,6 +4,11 @@ services:
   seer:
     container_name: seer
     restart: always
+    logging:
+      driver: "local"
+      options:
+        max-file: "5"
+        max-size: "10m"
     image: ghcr.io/seerr-team/seerr:v3.5.2@sha256:ccddd8e5c5b026790b447f4c97937751083227584c793864db218b460def7959
     user: ${PUID:?}:${PGID:?}
     init: true

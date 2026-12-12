@@ -7,6 +7,11 @@ services:
     cpu_count: 4
     mem_limit: 2G
     memswap_limit: 2G
+    logging:
+      driver: "local"
+      options:
+        max-file: "5"
+        max-size: "10m"
     read_only: true
     user: ${PUID:?}:${PGID:?}
     cap_drop:

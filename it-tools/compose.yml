@@ -9,6 +9,11 @@ services:
     mem_limit: 100M
     memswap_limit: 100M
     restart: on-failure:5
+    logging:
+      driver: "local"
+      options:
+        max-file: "5"
+        max-size: "10m"
     # NOTE: drop all capabilities, add back the minimum required by nginx
     cap_drop:
       - ALL

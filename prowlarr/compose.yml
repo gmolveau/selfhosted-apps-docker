@@ -5,6 +5,11 @@ services:
     container_name: prowlarr
     image: ghcr.io/home-operations/prowlarr:3.2.0.5840@sha256:736df3c558c88ead5bcb132e7325855c58434ff3254a9dbc514a3501788a7a3c
     restart: always
+    logging:
+      driver: "local"
+      options:
+        max-file: "5"
+        max-size: "10m"
     cpu_count: 4
     mem_limit: 3G
     memswap_limit: 3G
@@ -52,6 +57,11 @@ services:
   flaresolverr:
     container_name: flaresolverr
     restart: always
+    logging:
+      driver: "local"
+      options:
+        max-file: "5"
+        max-size: "10m"
     image: ghcr.io/flaresolverr/flaresolverr:v3.5.2@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767
     user: ${PUID:?}:${PGID:?}
     cpu_count: 4

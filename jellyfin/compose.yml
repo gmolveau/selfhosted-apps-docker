@@ -5,6 +5,11 @@ services:
     container_name: jellyfin
     image: ghcr.io/jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771
     restart: on-failure:5
+    logging:
+      driver: "local"
+      options:
+        max-file: "5"
+        max-size: "10m"
     cpu_count: 4
     mem_limit: 4G
     memswap_limit: 4G

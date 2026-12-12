@@ -9,6 +9,11 @@ services:
     mem_limit: 500M
     memswap_limit: 500M
     restart: on-failure:5
+    logging:
+      driver: "local"
+      options:
+        max-file: "5"
+        max-size: "10m"
     # NOTE: drop all capabilities, add back the minimum required by the
     #       s6 init to drop privileges to PUID/PGID and write to volumes
     cap_drop:

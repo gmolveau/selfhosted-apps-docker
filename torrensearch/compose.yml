@@ -8,6 +8,11 @@ services:
     mem_limit: 500M
     memswap_limit: 500M
     restart: always
+    logging:
+      driver: "local"
+      options:
+        max-file: "5"
+        max-size: "10m"
     # NOTE: drop all capabilities, add back the minimum required to write
     #       into the config volume
     cap_drop:

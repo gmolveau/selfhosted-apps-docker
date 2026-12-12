@@ -10,6 +10,11 @@ services:
     memswap_limit: 3G
     shm_size: 128mb
     restart: on-failure:5
+    logging:
+      driver: "local"
+      options:
+        max-file: "5"
+        max-size: "10m"
     # NOTE: drop all capabilities, add back the minimum required to write
     #       into the PUID-owned config/storage volumes
     cap_drop:
