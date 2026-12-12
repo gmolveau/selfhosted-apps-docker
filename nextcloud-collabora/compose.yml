@@ -7,7 +7,7 @@ services:
     # NOTE: 12.3 is the current LTS (maintained until June 2029) and is the
     #       recommended version in nextcloud 35; do NOT jump to 13.x, it is a
     #       rolling release and not in nextcloud's supported database matrix
-    image: docker.io/library/mariadb:12.3@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba
+    image: docker.io/library/mariadb:13.1@sha256:396c449ce655b679f6abca2ecbcf7c2dfe1df233b3f22d83f2db17d5fcd1006c
     cpu_count: 2
     mem_limit: 500M
     memswap_limit: 500M
