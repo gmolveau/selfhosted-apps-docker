@@ -4,11 +4,21 @@ services:
   nextcloud_db:
     container_name: nextcloud_db
     hostname: nextcloud_db
-    image: docker.io/library/mariadb:10.11@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
+    # NOTE: 12.3 is the current LTS (maintained until June 2029) and is the
+    #       recommended version in nextcloud 35; do NOT jump to 13.x, it is a
+    #       rolling release and not in nextcloud's supported database matrix
+    image: docker.io/library/mariadb:12.3@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba
     cpu_count: 2
     mem_limit: 500M
     memswap_limit: 500M
-    command: --transaction-isolation=READ-COMMITTED --binlog-format=ROW --innodb-read-only-compressed=OFF --skip-innodb-read-only-compressed
+    # NOTE: transaction-isolation + binlog-format are required by nextcloud;
+    #       character-set-collations pins the pre-11.5 defaults so that NEW
+    #       tables keep utf8mb4_general_ci (matching the existing tables),
+    #       otherwise the 11.5+ default (utf8mb4_uca1400_ai_ci) creates a
+    #       mixed-collation schema that breaks joins (see MDEV-40343);
+    #       the old --innodb-read-only-compressed flags were 10.6-era
+    #       workarounds and were dropped
+    command: --transaction-isolation=READ-COMMITTED --binlog-format=ROW --character-set-collations=utf8mb4=utf8mb4_general_ci,utf8mb3=utf8mb3_general_ci
     restart: on-failure:5
     logging:
       driver: "local"
