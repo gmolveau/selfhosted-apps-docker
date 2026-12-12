@@ -4,7 +4,7 @@ services:
   stirling_pdf:
     container_name: stirling_pdf
     hostname: stirling_pdf
-    image: frooodle/s-pdf:3.5.0-fat
+    image: docker.io/frooodle/s-pdf:3.5.0-fat@sha256:a1e32cc644f03969997f3396089e63131ac8ac3bb15ad8c559047d39f996d91a
     cpus: 2
     mem_limit: 2G
     memswap_limit: 3G
