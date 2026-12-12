@@ -10,6 +10,7 @@ services:
     # NOTE: dockerhub image does not work, had to rebuild it locally
     # git clone https://github.com/Dictionarry-Hub/profilarr.git
     # docker build -t profilarr:local .
+    restart: on-failure:5
     cpu_count: 4
     mem_limit: 2G
     memswap_limit: 2G

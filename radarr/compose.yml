@@ -4,6 +4,7 @@ services:
   radarr:
     container_name: radarr
     image: ghcr.io/home-operations/radarr:7.1.0.10948@sha256:d259bde2be6b1997c1832cf981d50017f919b305ed3dc9ce445c4661956553f3
+    restart: on-failure:5
     cpu_count: 4
     mem_limit: 2G
     memswap_limit: 2G

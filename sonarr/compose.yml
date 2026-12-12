@@ -4,6 +4,7 @@ services:
   sonarr:
     container_name: sonarr
     image: ghcr.io/home-operations/sonarr:5.0.0.3119@sha256:921745682cc184349373b740a146596adb6289e3a17377cdacccebaa49f8eab0
+    restart: on-failure:5
     cpu_count: 4
     mem_limit: 2G
     memswap_limit: 2G
