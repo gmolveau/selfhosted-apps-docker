@@ -4,6 +4,9 @@ services:
   torrensearch:
     container_name: torrensearch
     image: ghcr.io/gmolveau/torrensearch-web:2.0.0@sha256:a69238cf1688ac61ef0fad6b428480e4e006e2f923c08c8ac3a0adb61ad33fbb
+    cpu_count: 2
+    mem_limit: 500M
+    memswap_limit: 500M
     restart: always
     # NOTE: drop all capabilities, add back the minimum required to write
     #       into the config volume

@@ -5,6 +5,9 @@ services:
     container_name: nextcloud_db
     hostname: nextcloud_db
     image: docker.io/library/mariadb:10.11@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
+    cpu_count: 2
+    mem_limit: 500M
+    memswap_limit: 500M
     command: --transaction-isolation=READ-COMMITTED --binlog-format=ROW --innodb-read-only-compressed=OFF --skip-innodb-read-only-compressed
     restart: on-failure:5
     # NOTE: drop all capabilities, add back the minimum required by the
@@ -35,6 +38,9 @@ services:
     container_name: nextcloud_app
     hostname: nextcloud_app
     image: nextcloud:35.0.2-apacheh@sha256:b2de54764f1ce7d47d221536f72af93567116420d6c06cfc16bccf55b0403fbe
+    cpu_count: 4
+    mem_limit: 1G
+    memswap_limit: 1G
     restart: on-failure:5
     # NOTE: drop all capabilities, add back the minimum required by the
     #       entrypoint (chown volumes, gosu to www-data) and apache
@@ -71,6 +77,9 @@ services:
     container_name: collabora
     hostname: collabora
     image: docker.io/collabora/code:26.04.6.2.1@sha256:a2f5d4e88addd46033d8440f7a13b82f7e6fe444bf8c6b5a3eadc789f0b5342b
+    cpu_count: 4
+    mem_limit: 2G
+    memswap_limit: 2G
     restart: on-failure:5
     depends_on:
       - nextcloud_app

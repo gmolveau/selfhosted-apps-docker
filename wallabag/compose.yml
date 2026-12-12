@@ -5,6 +5,9 @@ services:
     container_name: wallabag
     hostname: wallabag
     image: docker.io/wallabag/wallabag:2.6.19@sha256:957dd984804462367132482c37d7bd1512cabe8a9503ec22e06efddc2872942b
+    cpu_count: 2
+    mem_limit: 500M
+    memswap_limit: 500M
     restart: on-failure:5
     # NOTE: drop all capabilities, add back the minimum required by the
     #       entrypoint (root -> www-data) and apache

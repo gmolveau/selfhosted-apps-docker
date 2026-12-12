@@ -7,6 +7,9 @@ services:
       context: .
       dockerfile: nginx_proxy.dockerfile
     restart: on-failure:5
+    cpu_count: 2
+    mem_limit: 250M
+    memswap_limit: 250M
     # NOTE: drop all capabilities, add back the minimum required by nginx
     cap_drop:
       - ALL
@@ -38,6 +41,9 @@ services:
     image: docker.io/nginxproxy/acme-companion:2.8.3@sha256:175bf2fd624e729cb6d6380f980a5f6929c187ff401a8c2c3e654fbc49923cc7
     container_name: nginx_proxy_acme
     restart: on-failure:5
+    cpu_count: 2
+    mem_limit: 100M
+    memswap_limit: 100M
     # NOTE: drop all capabilities, add back the minimum required to write
     #       into the certs/vhost volumes
     cap_drop:

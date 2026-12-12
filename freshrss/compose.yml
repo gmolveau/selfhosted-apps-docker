@@ -5,6 +5,9 @@ services:
     container_name: freshrss
     hostname: freshrss
     image: docker.io/linuxserver/freshrss:1.31.0-ls335@sha256:da82ba5f86ba4b4207b799ad265ba8924aa8e537f6aa65cbf9fedfea86c05e3b
+    cpu_count: 2
+    mem_limit: 500M
+    memswap_limit: 500M
     restart: on-failure:5
     # NOTE: drop all capabilities, add back the minimum required by the
     #       s6 init to drop privileges to PUID/PGID and write to volumes

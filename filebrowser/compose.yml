@@ -5,6 +5,9 @@ services:
     container_name: filebrowser
     hostname: filebrowser
     image: docker.io/filebrowser/filebrowser:v2.63.23-s6@sha256:ee4ac79e52966a5f6247f99c7d667c1debfb277a3a61ab829f505aa8f4c74b21
+    cpu_count: 2
+    mem_limit: 250M
+    memswap_limit: 250M
     restart: on-failure:5
     # NOTE: drop all capabilities, add back the minimum required by the
     #       s6 init to drop privileges to PUID/PGID and write to volumes

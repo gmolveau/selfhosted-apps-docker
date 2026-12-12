@@ -4,6 +4,9 @@ services:
   transmission:
     container_name: transmission
     image: docker.io/linuxserver/transmission:4.1.4@sha256:54d90761b75cac1c2af6901ce6edaac037cbd77ce8624236321e33154602f76a
+    cpu_count: 4
+    mem_limit: 2G
+    memswap_limit: 2G
     restart: always
     # NOTE: drop all capabilities, add back the minimum required by the
     #       s6 init to drop privileges to PUID/PGID and write to volumes
