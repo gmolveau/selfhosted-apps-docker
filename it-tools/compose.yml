@@ -6,6 +6,17 @@ services:
     hostname: it_tools
     image: corentinth/it-tools:2024.10.22-7ca5933
     restart: on-failure:5
+    # NOTE: drop all capabilities, add back the minimum required by nginx
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETUID
+      - SETGID
+      - KILL
+      - NET_BIND_SERVICE # NOTE: nginx listens on port 80
     environment:
       # General
       - TZ=Europe/Paris

@@ -5,8 +5,12 @@ services:
     image: qmcgaw/gluetun:v3.41.3
     container_name: gluetun
     # See https://github.com/qdm12/gluetun-wiki/blob/main/setup/connect-a-container-to-gluetun.md#external-container-to-gluetun
+    cap_drop:
+      - ALL
     cap_add:
       - NET_ADMIN
+      - CAP_NET_RAW # NOTE: allow ping
+      - CHOWN # NOTE: fix /gluetun files ownership
     devices:
       - /dev/net/tun:/dev/net/tun
     volumes:

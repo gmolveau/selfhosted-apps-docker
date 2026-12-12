@@ -7,6 +7,17 @@ services:
       context: .
       dockerfile: nginx_proxy.dockerfile
     restart: on-failure:5
+    # NOTE: drop all capabilities, add back the minimum required by nginx
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETUID
+      - SETGID
+      - KILL
+      - NET_BIND_SERVICE # NOTE: nginx listens on ports 80/443
     ports:
       - "80:80"
       - "443:443"
@@ -27,6 +38,17 @@ services:
     image: nginxproxy/acme-companion:2.8.3
     container_name: nginx_proxy_acme
     restart: on-failure:5
+    # NOTE: drop all capabilities, add back the minimum required to write
+    #       into the certs/vhost volumes
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETUID
+      - SETGID
+      - KILL
     environment:
       - DEFAULT_EMAIL=${DEFAULT_EMAIL}
       - NGINX_PROXY_CONTAINER=nginx_proxy

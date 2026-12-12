@@ -7,6 +7,17 @@ services:
     build:
       context: .
     restart: on-failure:5
+    # NOTE: drop all capabilities, add back the minimum required by nginx
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETUID
+      - SETGID
+      - KILL
+      - NET_BIND_SERVICE # NOTE: nginx listens on port 80
     expose:
       - 80
     environment:

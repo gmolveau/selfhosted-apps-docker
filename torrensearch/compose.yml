@@ -5,6 +5,14 @@ services:
     container_name: torrensearch
     image: ghcr.io/gmolveau/torrensearch-web:2.0.0
     restart: always
+    # NOTE: drop all capabilities, add back the minimum required to write
+    #       into the config volume
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
     environment:
       # General
       - TZ=Europe/Paris
