@@ -27,7 +27,6 @@ UP_APPS=(
 )
 
 function up() {
-    docker network create arr
     for app in "${UP_APPS[@]}"; do
         (
             cd "${app}" &&

@@ -45,8 +45,13 @@ services:
       - UPDATER_PERIOD=24h
     networks:
       - vpn
+      - arr
 
 networks:
   vpn:
     driver: bridge
     name: vpn
+  # Owned by this project so it is created/deleted automatically with gluetun.
+  # Every other compose file references it as external: true.
+  arr:
+    name: arr
