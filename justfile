@@ -1,6 +1,10 @@
 # Load root .env — variables are available to all recipes and docker compose
 set dotenv-load
 
+# Default recipe: show available commands
+default:
+    @just --list
+
 # Apps in startup order (traefik first, it is required by all)
 UP_APPS := "traefik filebrowser freshrss gluetun sonarr radarr lidarr bazarr prowlarr qbittorrent seer it-tools nextcloud-collabora nginx-static jellyfin stirling-pdf wallabag"
 
