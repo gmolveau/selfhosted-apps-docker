@@ -12,11 +12,11 @@ if [ -z $BASIC_AUTH_PASSWORD ]; then
   exit 1
 fi
 
-htpasswd -bBc /etc/nginx/.htpasswd $BASIC_AUTH_USERNAME $BASIC_AUTH_PASSWORD
+htpasswd -bBc /tmp/.htpasswd $BASIC_AUTH_USERNAME $BASIC_AUTH_PASSWORD
 sed \
   -e "s/##CLIENT_MAX_BODY_SIZE##/$CLIENT_MAX_BODY_SIZE/g" \
   -e "s/##WORKER_PROCESSES##/$WORKER_PROCESSES/g" \
   -e "s/##PORT##/$PORT/g" \
-  nginx.conf.tmpl > /etc/nginx/nginx.conf
+  nginx.conf.tmpl > /tmp/nginx.conf
 
-exec nginx -g "daemon off;"
+exec nginx -c /tmp/nginx.conf -g "daemon off;"

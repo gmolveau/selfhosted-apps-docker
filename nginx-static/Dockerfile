@@ -6,7 +6,7 @@ RUN apk add --no-cache --update \
     apache2-utils \
     && rm -f /etc/nginx/conf.d/*
 
-ENV PORT 80
+ENV PORT 8080
 ENV CLIENT_MAX_BODY_SIZE 10G
 ENV WORKER_PROCESSES auto
 
