@@ -6,10 +6,10 @@ default:
     @just --list
 
 # Apps in startup order (traefik first, it is required by all)
-UP_APPS := "traefik filebrowser freshrss gluetun sonarr radarr lidarr bazarr prowlarr qbittorrent seer it-tools nextcloud-collabora nginx-static jellyfin stirling-pdf wallabag"
+UP_APPS := "traefik robots filebrowser freshrss gluetun sonarr radarr lidarr bazarr prowlarr qbittorrent seer it-tools nextcloud-collabora nginx-static jellyfin stirling-pdf wallabag"
 
 # Apps in shutdown order (traefik last)
-DOWN_APPS := "filebrowser freshrss seer sonarr radarr lidarr bazarr prowlarr qbittorrent gluetun it-tools nextcloud-collabora nginx-static jellyfin stirling-pdf wallabag traefik"
+DOWN_APPS := "filebrowser freshrss seer sonarr radarr lidarr bazarr prowlarr qbittorrent gluetun it-tools nextcloud-collabora nginx-static jellyfin stirling-pdf wallabag robots traefik"
 
 # Start all services in order
 up:

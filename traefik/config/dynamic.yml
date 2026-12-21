@@ -44,6 +44,21 @@ http:
         certResolver: le
       middlewares: [traefik-auth, securityHeaders]
 
+    # Centralized crawler directives for the root domain and direct subdomains
+    robots:
+      rule: '(Host(`{{ env "TMPL_ROOT_DOMAIN" }}`) || Host(`*.{{ env "TMPL_ROOT_DOMAIN" }}`)) && Path(`/robots.txt`)'
+      service: robots
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
+        # Request only the apex certificate here; service routers request their
+        # own certificates. Wildcard certificates require DNS-01, not HTTP-01.
+        domains:
+          - main: '{{ env "TMPL_ROOT_DOMAIN" }}'
+      middlewares: [securityHeaders]
+      # Take precedence over application routers for this path.
+      priority: 1000
+
     # *arr stack
     sonarr:
       rule: 'Host(`sonarr.{{ env "TMPL_ROOT_DOMAIN" }}`)'
@@ -178,6 +193,15 @@ http:
       middlewares: [securityHeaders]
 
   services:
+    robots:
+      loadBalancer:
+        servers:
+          - url: "http://robots:8080"
+        healthCheck:
+          path: /robots.txt
+          interval: 10s
+          timeout: 3s
+
     sonarr:
       loadBalancer:
         servers:

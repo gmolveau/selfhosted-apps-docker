@@ -36,6 +36,10 @@ just validate        # Validate all compose files
 - no Docker socket required — file provider only
 - all subdomains derived from `ROOT_DOMAIN` (e.g. `sonarr.example.com`, `radarr.example.com`)
 
+## Search engine crawler blocking
+
+- `robots` — serves a centralized `robots.txt` that asks crawlers not to index the root domain or any service subdomain. Traefik intercepts only `/robots.txt`; all other paths continue to their applications. This complements the `noindex, nofollow` response header but is not access control. See `robots/README.md`.
+
 ## media + `*arr` stack
 
 - `Prowlarr` — indexer manager; connects to torrent/usenet indexers and feeds them to the other *arrs
