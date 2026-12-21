@@ -1,5 +1,3 @@
-version: "3.5"
-
 services:
   it_tools:
     container_name: it_tools
