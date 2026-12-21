@@ -15,8 +15,7 @@
 - `Readarr` — same concept but for books/ebooks
 - `Bazarr` — auto-downloads subtitles for your Sonarr/Radarr media
 - `Unpackerr` — watches download folders and extracts archives (.rar etc.) after completion
-- `Transmission` — the actual torrent client that does the downloading
-- `qBittorrent` — additional torrent client using Gluetun's HTTP proxy
+- `qBittorrent` — the torrent client that does the downloading through Gluetun's HTTP proxy
 - `Gluetun` — VPN container that other containers route their traffic through
 - `Jellyfin` — open source media server that organizes and streams your movies/shows/music to any device
 - `Plex` — media server that organizes and streams your movies/shows/music to any device
