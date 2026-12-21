@@ -17,33 +17,31 @@ Last checked against Radarr: 2026-12-21.
 - **Cutoff custom-format score:** `0`
 - **Minimum upgrade custom-format score:** `1`
 
+## Runtime-aware size limits
+
+Radarr quality definitions use the movie's runtime to calculate the allowed release size. The following values are in **MB/min** and apply to both WEB-DL and WEBRip at each resolution:
+
+- **720p:** minimum `8`, preferred `15`, maximum `25`
+- **1080p:** minimum `20`, preferred `40`, maximum `67`
+- **2160p:** minimum `45`, preferred `90`, maximum `167`
+
+These runtime-aware limits replace the former fixed per-movie caps of 3/8/20 GB and their custom formats. Quality definitions are global in Radarr, but this is currently the only quality profile.
+
 ## Custom formats
 
-Only the following seven custom formats have non-zero scores in this profile. All other custom-format scores are `0`.
-
-### Size Limit - 720p (>3 GB)
-
-- **ID:** `130`
-- **Score:** `-999999`
-- **Matching rule:** resolution is 720p and size is outside the 0–3 GB range
-
-### Size Limit - 1080p (>8 GB)
-
-- **ID:** `131`
-- **Score:** `-999999`
-- **Matching rule:** resolution is 1080p and size is outside the 0–8 GB range
-
-### Size Limit - 2160p (>20 GB)
-
-- **ID:** `132`
-- **Score:** `-999999`
-- **Matching rule:** resolution is 2160p and size is outside the 0–20 GB range
+Only the following five custom formats have non-zero scores in this profile. All other custom-format scores are `0`.
 
 ### Language - Explicit French
 
 - **ID:** `133`
 - **Score:** `+1000`
 - **Release-title regex:** `\b(VFF|VF2|TRUEFRENCH)\b`
+
+### Language - French (Parsed)
+
+- **ID:** `137`
+- **Score:** `+1000`
+- **Matching rule:** Radarr parses French (language ID `2`) in the release languages
 
 ### Language - MULTi
 
@@ -67,9 +65,8 @@ The custom-format IDs are instance-specific. Release-title regular expressions a
 
 ## Behavior notes
 
-- The size limits are enforced through this profile's custom-format scores, not through global Radarr quality definitions. A release exactly at the limit is allowed; a larger release receives the rejecting score.
-- Positive bonuses can stack. For example, a release matching both an explicit French tag and `MULTi` receives both bonuses.
-- Explicit French tags rank above `MULTi` alone. `MULTi` does not guarantee that French audio is included.
+- Positive bonuses can stack. For example, parsed French and an explicit French title tag each contribute `+1000`.
+- Explicit French tags and parsed French each rank above `MULTi` alone. `MULTi` does not guarantee that French audio is included.
 - x265/HEVC and freeleech are preferences, not requirements.
 - Freeleech detection only works when the indexer exposes the full-freeleech flag. Halfleech and partial-freeleech flags are not included.
 - Automatic upgrades are disabled, so assigning this profile does not by itself permit Radarr to replace existing files through profile upgrades.
@@ -78,8 +75,10 @@ The custom-format IDs are instance-specific. Release-title regular expressions a
 
 - **Quality profile:** a Radarr configuration defining which release qualities are allowed and how custom-format scores affect release selection.
 - **Custom format:** a rule that matches release properties such as its title, resolution, size, or indexer flags.
-- **Score:** points added or removed when Radarr ranks matching releases. In this profile, a large negative score rejects oversized releases.
+- **Score:** points added or removed when Radarr ranks matching releases.
 - **Cutoff:** the quality or score at which Radarr stops seeking a better release. Automatic upgrades are disabled in this profile.
+- **MB/min:** megabytes per minute of movie runtime. Radarr multiplies this value by the runtime to calculate runtime-aware size limits.
+- **Preferred size:** the runtime-adjusted size Radarr prefers within the allowed minimum and maximum range.
 - **WEB-DL:** video downloaded from a streaming service. It is generally a direct capture of the service's downloadable stream.
 - **WEBRip:** video ripped from a streaming service's playback and sometimes re-encoded.
 - **720p / 1080p / 2160p:** video resolutions described by their approximate vertical pixel count. 2160p is commonly called 4K UHD.
