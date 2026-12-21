@@ -23,12 +23,10 @@ services:
     environment:
       # general
       - TZ=Europe/Paris
-      # app
-      - BASIC_AUTH_USERNAME=${BASIC_AUTH_USERNAME}
-      - BASIC_AUTH_PASSWORD=${BASIC_AUTH_PASSWORD}
     networks:
       - proxy
     volumes:
+      - ./.htpasswd:/tmp/.htpasswd:ro
       - ~/files:/var/www/html:ro
 
 networks:
