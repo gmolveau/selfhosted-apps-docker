@@ -18,7 +18,7 @@ up:
     for app in {{ UP_APPS }}; do
         echo "=== Starting $app ==="
         (cd "$app" && \
-            docker compose pull && \
+            docker compose pull --ignore-buildable && \
             docker compose build --pull && \
             docker compose up --no-build -d)
     done
@@ -38,7 +38,7 @@ up-one app:
     #!/usr/bin/env bash
     set -euo pipefail
     cd "{{ app }}" && \
-        docker compose pull && \
+        docker compose pull --ignore-buildable && \
         docker compose build --pull && \
         docker compose up --no-build -d
 
@@ -56,7 +56,7 @@ pull:
     set -euo pipefail
     for app in {{ UP_APPS }}; do
         echo "=== Pulling $app ==="
-        (cd "$app" && docker compose pull)
+        (cd "$app" && docker compose pull --ignore-buildable)
     done
 
 # Validate all compose files
