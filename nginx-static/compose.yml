@@ -6,6 +6,7 @@ services:
     hostname: nginx_static
     build:
       context: .
+    image: nginx-static:local
     restart: on-failure:5
     logging:
       driver: "local"
