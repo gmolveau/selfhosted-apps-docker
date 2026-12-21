@@ -1,7 +1,19 @@
-# IT-tools
+# IT-Tools
 
-https://github.com/CorentinTh/it-tools
+[IT-Tools](https://github.com/CorentinTh/it-tools) is a collection of useful tools for
+developers and IT professionals. A live demo is available at <https://it-tools.tech/>.
 
-Live example : https://it-tools.tech/
+The service is a static web application with no persistent volume and no
+service-specific `.env` file.
 
-- Rename `example.env` to `.env` and edit the variables
+## Start
+
+Set `ROOT_DOMAIN` in the root `.env` and start Traefik first to create the external
+`proxy` network. Then, from the repository root:
+
+```bash
+just up-one it-tools
+```
+
+The application is available at `https://tools.${ROOT_DOMAIN}`. Running `just up`
+starts Traefik and IT-Tools in the required order.

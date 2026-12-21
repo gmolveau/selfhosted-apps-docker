@@ -1,5 +1,29 @@
 # Sonarr
 
-<https://github.com/home-operations/containers/pkgs/container/sonarr>
+[Sonarr](https://sonarr.tv/) monitors and downloads TV shows. The container image is
+published by [home-operations](https://github.com/home-operations/containers/pkgs/container/sonarr).
 
-- Rename `example.env` to `.env` and edit the variables
+## Configuration
+
+Set `ROOT_DOMAIN`, `PUID`, and `PGID` in the root `.env` (see `../example.env`). This
+service does not use a service-specific `.env` file.
+
+- Configuration: `./volumes/config` is mounted at `/config`.
+- Media and downloads: `~/files` is mounted at `/data`.
+
+Ensure these host directories are writable by `PUID:PGID`.
+
+## Start
+
+From the repository root:
+
+```bash
+just up-one sonarr
+```
+
+Start Traefik and Gluetun first so the external `proxy` and `arr` networks exist.
+Running `just up` handles the startup order automatically.
+
+The WebUI is available at `https://sonarr.${ROOT_DOMAIN}`. To use qBittorrent as a
+download client, use host `qbittorrent`, port `8080`, and a save path under `/data`,
+such as `/data/downloads`.

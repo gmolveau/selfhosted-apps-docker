@@ -1,26 +1,27 @@
-# Transmission
+# Seerr
 
-<https://hub.docker.com/r/linuxserver/transmission>
+[Seerr](https://github.com/seerr-team/seerr) provides media discovery and request
+management for Jellyfin and the *arr stack. The directory and Compose service are named
+`seer`, and the container image is published as `ghcr.io/seerr-team/seerr`.
 
-Connected through a VPN via the [Gluetun](https://github.com/qdm12/gluetun-wiki/blob/main/setup/connect-a-container-to-gluetun.md) container
+## Configuration
 
-- Rename `example.env` to `.env` and edit the variables
+Set `ROOT_DOMAIN`, `PUID`, and `PGID` in the root `.env` (see `../example.env`). This
+service does not use a service-specific `.env` file.
 
-## Install a webui
+Configuration is stored in `./volumes/config`, mounted at `/app/config`. Ensure this
+directory is writable by `PUID:PGID`.
 
-List of webuis : combustion, kettu, transmission-web-control, flood-for-transmission, shift, transmissionic
+## Start
 
-### transmission-web-control
+From the repository root:
 
 ```bash
-# jq and curl are required
-mkdir -p volumes/config/transmission-web-control
-curl -sL $(curl -s https://api.github.com/repos/ronggang/transmission-web-control/releases/latest | jq --raw-output '.tarball_url') | tar -C ./volumes/config/transmission-web-control --strip-components=2 -xz
+just up-one seer
 ```
 
-- set the env var `TRANSMISSION_WEB_HOME` to the inside path `/config/transmission-web-control`
+Start Traefik and Gluetun first so the external `proxy` and `arr` networks exist.
+Running `just up` handles the startup order automatically.
 
-## Test your torrent IP
-
-- <https://www.whatismyip.net/tools/torrent-ip-checker/index.php>
-- <http://checkmyip.torrentprivacy.com/>
+The WebUI is available at `https://seer.${ROOT_DOMAIN}`. Connect Seerr to Jellyfin and
+your *arr applications through its settings pages.

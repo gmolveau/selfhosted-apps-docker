@@ -1,24 +1,56 @@
 # Wallabag
 
-<https://github.com/wallabag/docker>
+[Wallabag](https://wallabag.org/) is a read-it-later application. See the
+[Docker image documentation](https://github.com/wallabag/docker) and
+[administrator documentation](https://doc.wallabag.org/admin/console_commands/) for
+application details.
 
-- Rename `example.env` to `.env` and edit the variables
+## Configuration
+
+From this directory, create the service environment file:
+
+```bash
+cp example.env .env
+```
+
+Set `SYMFONY__ENV__FROM_EMAIL` in `.env` and `ROOT_DOMAIN` in the root `.env` (see
+`../example.env`). Wallabag's public URL is derived from `ROOT_DOMAIN` automatically.
+
+- Images: `./volumes/wallabag_images` is mounted at `/var/www/wallabag/web/assets/images`.
+- Data: `./volumes/wallabag_data` is mounted at `/var/www/wallabag/data`.
+
+Ensure both directories are writable by Wallabag's internal web user.
+
+## Start
+
+Start Traefik first to create the external `proxy` network. Then, from the repository
+root:
+
+```bash
+just up-one wallabag
+```
+
+The WebUI is available at `https://wallabag.${ROOT_DOMAIN}`. The initial administrator
+account is `wallabag` with password `wallabag`: create your own administrator account
+and deactivate this default account. Running `just up` handles the startup order
+automatically.
+
+## Migrations
+
+Open a shell in the running container and run pending migrations:
+
+```bash
+docker exec -it wallabag /bin/sh
+./bin/console doctrine:migrations:migrate --env=prod
+```
+
+Always use `--env=prod`; otherwise Symfony may report that the `FrameworkBundle`
+routing configuration cannot be found.
 
 ## Troubleshooting
 
-INSTALL : default admin user is `wallabag/wallabag` (add another user and deactivate this account)
+### Permission errors
 
-<https://doc.wallabag.org/admin/console_commands/>
-
-- make sure to use the `--env=prod` arg in the commands, otherwise you get a PHP error `[critical] Uncaught Error: Class "Symfony\Bundle\DebugBundle\DebugBundle" not found`.
-
-### Migrations
-
-1. `docker compose exec -it wallabag /bin/sh`
-2. `./bin/console doctrine:migrations:migrate --env=prod --no-interaction`
-
-### Can't add a website
-
-If in the logs there's `[error] 54#54: *5 FastCGI sent in stderr: "PHP message: PHP Warning:  mkdir(): Permission denied in /var/www/wallabag/vendor/friendsofsymfony/jsrouting-bundle/Extractor/ExposedRoutesExtractor.php on line 179" while reading response header from upstream, client: 172.18.0.2, server: _, request: "GET /js/routing?callback=fos.Router.setData HTTP/1.1", upstream: "fastcgi://127.0.0.1:9000"`, this may be a permission issue.
-
-Run : `docker compose exec -t wallabag chown -R nobody:nogroup /var/www/wallabag`
+If Wallabag cannot create article images or other data files, check the ownership and
+permissions of `volumes/wallabag_images` and `volumes/wallabag_data` on the host. The
+internal web user must be able to write to both mounts.

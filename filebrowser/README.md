@@ -1,15 +1,28 @@
 # Filebrowser
 
-<https://filebrowser.org/installation>
+[Filebrowser](https://filebrowser.org/) provides a WebUI for managing files. See the
+[installation documentation](https://filebrowser.org/installation) for application
+details.
 
-## Getting started
+## Configuration
 
-- Rename `example.env` to `.env` and edit the variables
+Set `ROOT_DOMAIN`, `PUID`, and `PGID` in the root `.env` (see `../example.env`). This
+service does not use a service-specific `.env` file.
 
-## First run
+- Files: `~/files` is mounted at `/srv`.
+- Database: `./volumes/database` is mounted at `/database`.
 
-After running the app for the first time, connect with `admin/admin` and immediately change the admin username and password => `/settings/users`
+Ensure `~/files` exists and that both locations are writable by `PUID:PGID`.
 
-## Todo
+## Start
 
-- [ ] run commands via docker compose exec <https://filebrowser.org/cli/filebrowser-users-add>
+Start Traefik first to create the external `proxy` network. Then, from the repository
+root:
+
+```bash
+just up-one filebrowser
+```
+
+The WebUI is available at `https://filebrowser.${ROOT_DOMAIN}`. Change the initial
+administrator username and password immediately after the first login under **Settings
+→ Users**. Running `just up` handles the startup order automatically.

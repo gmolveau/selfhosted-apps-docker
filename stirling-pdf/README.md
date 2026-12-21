@@ -1,11 +1,32 @@
-# StirlingPDF
+# Stirling PDF
 
-## Getting started
+[Stirling PDF](https://github.com/Stirling-Tools/Stirling-PDF) is a locally hosted web
+application for viewing and manipulating PDF files.
 
-- Rename `example.env` to `.env` and edit the variables
+## Configuration
 
-## About
+From this directory, create the service environment file:
 
-https://github.com/Stirling-Tools/Stirling-PDF
+```bash
+cp example.env .env
+```
 
-locally hosted web application that allows you to perform various operations on PDF files
+Set `SECURITY_INITIALLOGIN_USERNAME` and `SECURITY_INITIALLOGIN_PASSWORD` in `.env`.
+Also set `ROOT_DOMAIN`, `PUID`, and `PGID` in the root `.env` (see `../example.env`).
+
+- Configuration: `./volumes/configs` is mounted at `/configs`.
+- Working storage: `./volumes/storage` is mounted at `/storage`.
+
+Ensure both directories are writable by `PUID:PGID`.
+
+## Start
+
+Start Traefik first to create the external `proxy` network. Then, from the repository
+root:
+
+```bash
+just up-one stirling-pdf
+```
+
+The WebUI is available at `https://pdf.${ROOT_DOMAIN}`. Running `just up` handles the
+startup order automatically.
