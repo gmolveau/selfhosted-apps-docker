@@ -14,13 +14,17 @@ services:
         max-file: "5"
         max-size: "10m"
     # NOTE: drop all capabilities, add back the minimum required to write
-    #       into the PUID-owned config/storage volumes
+    #       into the PUID-owned config/storage volumes; SETUID/SETGID are
+    #       required by the entrypoint's setpriv call to drop to PUID/PGID
+    #       (without them the container exits with code 127)
     cap_drop:
       - ALL
     cap_add:
       - CHOWN
       - DAC_OVERRIDE
       - FOWNER
+      - SETUID
+      - SETGID
     environment:
       # General
       - TZ=Europe/Paris
