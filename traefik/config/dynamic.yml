@@ -107,7 +107,7 @@ http:
 
     # Utilities
     it-tools:
-      rule: 'Host(`it-tools.{{ env "TMPL_ROOT_DOMAIN" }}`)'
+      rule: 'Host(`tools.{{ env "TMPL_ROOT_DOMAIN" }}`)'
       service: it-tools
       entryPoints: [websecure]
       tls:
