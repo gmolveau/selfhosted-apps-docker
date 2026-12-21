@@ -5,27 +5,34 @@
 Copy `example.env` to `.env` at the repo root and set:
 
 ```bash
-ROOT_DOMAIN=example.com          # All services are exposed as <service>.${ROOT_DOMAIN}
+ROOT_DOMAIN=example.com          # Base domain for service hostnames
 LETSENCRYPT_EMAIL=you@example.com
+TZ=Europe/Paris
 PUID=1000
 PGID=1000
 TRAEFIK_BASIC_AUTH=admin:$$apr1$$...  # htpasswd -nb admin YOUR_PASSWORD
 ```
 
-The `justfile` loads this file automatically (`set dotenv-load := true`). Each service
-can still have its own `.env` for service-specific variables (API keys, passwords, etc.).
+The `justfile` loads this file automatically (`set dotenv-load`). Each service can
+also have its own `.env` for service-specific variables (API keys, passwords, etc.).
+Before running `just up`, review the available service documentation. For services
+with an `example.env`, copy it to `.env` and fill in the values. Some services also
+require host paths, devices, or local files such as `nginx-static/.htpasswd`.
 
 ## Usage
 
 ```bash
-just up              # Start all services in order
-just down            # Stop all services in reverse order
-just up-one sonarr   # Start a single service
+just                 # List available commands
+just up              # Pull/build and start all services in order
+just down            # Stop all services (Traefik last)
+just up-one sonarr   # Pull/build and start a single service
 just down-one sonarr # Stop a single service
 just logs traefik    # Follow logs for a service
 just pull            # Pull latest images for all services
 just validate        # Validate all compose files
 ```
+
+`just up` also runs `docker system prune -f` after starting the services.
 
 ## Traefik reverse proxy with Let's Encrypt
 
@@ -34,28 +41,41 @@ just validate        # Validate all compose files
 - with a dedicated docker network `proxy`
 - routing configured via a centralized dynamic file (`traefik/config/dynamic.yml`)
 - no Docker socket required — file provider only
-- all subdomains derived from `ROOT_DOMAIN` (e.g. `sonarr.example.com`, `radarr.example.com`)
+- public service hostnames derived from `ROOT_DOMAIN` (e.g. `sonarr.example.com`, `radarr.example.com`), with aliases such as `tools`, `pdf`, and `files` configured in the dynamic file
 
 ## Search engine crawler blocking
 
 - `robots` — serves a centralized `robots.txt` that asks crawlers not to index the root domain or any service subdomain. Traefik intercepts only `/robots.txt`; all other paths continue to their applications. This complements the `noindex, nofollow` response header but is not access control. See `robots/README.md`.
 
-## media + `*arr` stack
+## Services
+
+### Media and downloads
 
 - `Prowlarr` — indexer manager; connects to torrent/usenet indexers and feeds them to the other *arrs
+- `FlareSolverr` — Prowlarr companion for indexers protected by Cloudflare
 - `Sonarr` — monitors and auto-downloads TV shows
 - `Radarr` — same as Sonarr but for movies
 - `Lidarr` — same concept but for music
-- `Readarr` — same concept but for books/ebooks
-- `Bazarr` — auto-downloads subtitles for your Sonarr/Radarr media
-- `Unpackerr` — watches download folders and extracts archives (.rar etc.) after completion
-- `qBittorrent` — the torrent client that does the downloading through Gluetun's HTTP proxy
-- `Gluetun` — VPN container that other containers route their traffic through
-- `Jellyfin` — open source media server that organizes and streams your movies/shows/music to any device
+- `Bazarr` — auto-downloads subtitles for Sonarr/Radarr media
+- `qBittorrent` — torrent client that downloads through Gluetun's HTTP proxy
+- `Gluetun` — VPN container used by qBittorrent, Prowlarr, and FlareSolverr
+- `Jellyfin` — open-source media server for movies, shows, music, and more
+- `Seerr` (in `seer/`) — media request management for Jellyfin and the *arr stack
+
+### Other applications
+
+- `Filebrowser` — web-based file management for `~/files`
+- `FreshRSS` — self-hosted RSS feed reader
+- `IT-Tools` — collection of developer and IT utilities at `tools.${ROOT_DOMAIN}`
+- `Nextcloud` + `Collabora` — file synchronization and online office editing, with MariaDB
+- `nginx-static` — basic-auth static file server for `~/files` at `files.${ROOT_DOMAIN}`
+- `Stirling PDF` — PDF manipulation tools at `pdf.${ROOT_DOMAIN}`
+- `Wallabag` — read-it-later application
 
 ## Adding a new service behind Traefik
 
-1. Add the service to the `proxy` network in its `compose.yml`
+1. Create the service's `compose.yml`, attach it to the `proxy` network, and add its
+   directory to `UP_APPS` and `DOWN_APPS` in the root `justfile`
 2. Add a router and service entry in `traefik/config/dynamic.yml`:
 
 ```yml
@@ -82,37 +102,41 @@ environment:
   - MY_APP_URL=https://my-service.${ROOT_DOMAIN:?}
 ```
 
-## Docker compose guidelines example
+4. Document any required environment variables or local setup in the service's README
+   and provide an `example.env` when needed
 
-- create a `./volumes/CHANGE_ME/.gitkeep` file for each local volume required
+## Docker Compose guidelines
 
-- `docker-compose.yml` file
+- Use `compose.yml`; the Compose `version` field is obsolete
+- For each local volume, track a `.gitignore` that ignores the volume's contents:
+
+  ```gitignore
+  *
+  !.gitignore
+  ```
+
+- Keep secrets in gitignored `.env` files and use `${VARIABLE:?}` when a missing
+  variable should prevent the container from starting
 
 ```yml
-version: '3.5'
-
 services:
   unique_service_name:
     container_name: unique_service_name
-    hostname: unique_service_name
+    image: CHANGE_ME
     restart: on-failure:5
+    user: ${PUID:?}:${PGID:?}
     expose:
-      - 80
+      - "80"
     environment:
-      # general
       - TZ=${TZ:-Europe/Paris}
-      # app
     volumes:
-      - ./volumes/CHANGE_ME:/CHANGE_ME
+      - ./volumes/change_me:/change_me
     networks:
       - proxy
-      - unique_network_name # if necessary
 
 networks:
   proxy:
     external: true
-  unique_network_name:
-    name: unique_network_name
 ```
 
 ## Misc
