@@ -32,7 +32,6 @@ down:
         echo "=== Stopping $app ==="
         (cd "$app" && docker compose down)
     done
-    docker system prune -f
 
 # Start a single service (e.g. just up-one sonarr)
 up-one app:
