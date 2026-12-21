@@ -15,6 +15,7 @@ UP_APPS=(
     "bazarr"
     "prowlarr"     # depends_on gluetun
     "transmission" # depends_on gluetun
+    "qbittorrent"  # depends_on gluetun
     "torrensearch" # depends_on gluetun
     "seer"
     "it-tools"
@@ -48,6 +49,7 @@ DOWN_APPS=(
     "bazarr"
     "prowlarr"     # depends_on gluetun
     "transmission" # depends_on gluetun
+    "qbittorrent"  # depends_on gluetun
     "gluetun"
     "it-tools"
     "nextcloud-collabora"
