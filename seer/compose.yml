@@ -25,11 +25,6 @@ services:
       - TZ=Europe/Paris
       - PUID=${PUID:?}
       - PGID=${PUID:?}
-      # NGINX + LETSENCRYPT
-      - VIRTUAL_PORT=5055
-      - VIRTUAL_HOST=${APP_DOMAIN:?}
-      - LETSENCRYPT_HOST=${APP_DOMAIN:?}
-      # APP
     healthcheck:
       test:
         - CMD

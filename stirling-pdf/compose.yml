@@ -26,10 +26,6 @@ services:
     environment:
       # General
       - TZ=Europe/Paris
-      # nginx + letsencrypt
-      - VIRTUAL_PORT=8080
-      - VIRTUAL_HOST=${APP_DOMAIN}
-      - LETSENCRYPT_HOST=${APP_DOMAIN}
       # app
       - PUID=${PUID:?}
       - PGID=${PGID:?}

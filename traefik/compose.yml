@@ -1,0 +1,59 @@
+services:
+  traefik:
+    container_name: traefik
+    image: docker.io/traefik:v3.8.3@sha256:06107e29a84b949f5c194b49407c5d09370ebc7e43d4fb1ae2b4652231cf7fb7
+    restart: on-failure:5
+    logging:
+      driver: "local"
+      options:
+        max-file: "5"
+        max-size: "10m"
+    cpu_count: 2
+    mem_limit: 250M
+    memswap_limit: 250M
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE # NOTE: traefik listens on ports privileged ports 80/443
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    environment:
+      - TZ=Europe/Paris
+      # Disable anonymous usage and version check
+      - TRAEFIK_GLOBAL_CHECKNEWVERSION=false
+      - TRAEFIK_GLOBAL_SENDANONYMOUSUSAGE=false
+      # API & Dashboard
+      - TRAEFIK_API_DASHBOARD=true
+      # File provider (no docker socket)
+      - TRAEFIK_PROVIDERS_FILE_DIRECTORY=/config
+      - TRAEFIK_PROVIDERS_FILE_WATCH=true
+      # Entrypoints
+      - TRAEFIK_ENTRYPOINTS_WEB_ADDRESS=:80
+      - TRAEFIK_ENTRYPOINTS_WEB_HTTP_REDIRECTIONS_ENTRYPOINT_TO=websecure
+      - TRAEFIK_ENTRYPOINTS_WEB_HTTP_REDIRECTIONS_ENTRYPOINT_SCHEME=https
+      - TRAEFIK_ENTRYPOINTS_WEBSECURE_ADDRESS=:443
+      - TRAEFIK_ENTRYPOINTS_WEBSECURE_HTTP3=true
+      # Let's Encrypt (HTTP challenge)
+      - TRAEFIK_CERTIFICATESRESOLVERS_LE_ACME_EMAIL=${LETSENCRYPT_EMAIL:?}
+      - TRAEFIK_CERTIFICATESRESOLVERS_LE_ACME_STORAGE=/letsencrypt/acme.json
+      - TRAEFIK_CERTIFICATESRESOLVERS_LE_ACME_HTTPCHALLENGE=true
+      - TRAEFIK_CERTIFICATESRESOLVERS_LE_ACME_HTTPCHALLENGE_ENTRYPOINT=web
+      # Logging
+      - TRAEFIK_LOG_LEVEL=INFO
+      - TRAEFIK_ACCESSLOG=true
+      # Template variables for dynamic config
+      - TMPL_ROOT_DOMAIN=${ROOT_DOMAIN:?}
+      - TMPL_TRAEFIK_BASIC_AUTH=${TRAEFIK_BASIC_AUTH:?}
+    volumes:
+      - ./volumes/letsencrypt:/letsencrypt
+      - ./config:/config:ro
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    name: proxy

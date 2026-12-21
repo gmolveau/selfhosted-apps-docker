@@ -49,10 +49,6 @@ services:
       - TZ=Europe/Paris
       - PUID=${PUID:?}
       - PGID=${PGID:?}
-      # NGINX + LETSENCRYPT
-      - VIRTUAL_PORT=8096
-      - VIRTUAL_HOST=${APP_DOMAIN:?}
-      - LETSENCRYPT_HOST=${APP_DOMAIN:?}
       # APP
       # NOTE: required for read-only filesystem, see:
       #       https://stackoverflow.com/questions/74447989/failed-to-create-coreclr-hresult-0x80004005#comment131446515_74489
@@ -64,7 +60,7 @@ services:
       - JELLYFIN_CONFIG_DIR=/config
       - JELLYFIN_LOG_DIR=/config/log
       - JELLYFIN_CACHE_DIR=/config/cache
-      - JELLYFIN_PublishedServerUrl=https://${APP_DOMAIN:?}
+      - JELLYFIN_PublishedServerUrl=https://jellyfin.${ROOT_DOMAIN:?}
     networks:
       - proxy
       - arr

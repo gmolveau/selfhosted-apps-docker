@@ -1,0 +1,317 @@
+# yaml-language-server: $schema=https://json.schemastore.org/traefik-v3-file-provider.json
+# All subdomains are derived from TMPL_ROOT_DOMAIN (e.g. sonarr.example.com)
+
+tls:
+  options:
+    default:
+      minVersion: VersionTLS13
+
+http:
+  middlewares:
+    securityHeaders:
+      headers:
+        customResponseHeaders:
+          x-robots-tag: "noindex, nofollow"
+          x-frame-options: "SAMEORIGIN"
+          referrer-policy: "strict-origin-when-cross-origin"
+          x-content-type-options: "nosniff"
+          strict-transport-security: "max-age=63072000; includeSubDomains; preload"
+          server: ""
+          x-powered-by: ""
+    traefik-auth:
+      basicAuth:
+        users:
+          - '{{ env "TMPL_TRAEFIK_BASIC_AUTH" }}'
+    nextcloud-redirectregex:
+      redirectRegex:
+        permanent: true
+        regex: 'https://nextcloud.{{ env "TMPL_ROOT_DOMAIN" }}/.well-known/(card|cal)dav'
+        replacement: 'https://nextcloud.{{ env "TMPL_ROOT_DOMAIN" }}/remote.php/dav/'
+
+  routers:
+    # Traefik dashboard
+    traefik:
+      rule: 'Host(`traefik.{{ env "TMPL_ROOT_DOMAIN" }}`)'
+      service: api@internal
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
+      middlewares: [traefik-auth, securityHeaders]
+
+    # *arr stack
+    sonarr:
+      rule: 'Host(`sonarr.{{ env "TMPL_ROOT_DOMAIN" }}`)'
+      service: sonarr
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
+      middlewares: [securityHeaders]
+
+    radarr:
+      rule: 'Host(`radarr.{{ env "TMPL_ROOT_DOMAIN" }}`)'
+      service: radarr
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
+      middlewares: [securityHeaders]
+
+    lidarr:
+      rule: 'Host(`lidarr.{{ env "TMPL_ROOT_DOMAIN" }}`)'
+      service: lidarr
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
+      middlewares: [securityHeaders]
+
+    bazarr:
+      rule: 'Host(`bazarr.{{ env "TMPL_ROOT_DOMAIN" }}`)'
+      service: bazarr
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
+      middlewares: [securityHeaders]
+
+    prowlarr:
+      rule: 'Host(`prowlarr.{{ env "TMPL_ROOT_DOMAIN" }}`)'
+      service: prowlarr
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
+      middlewares: [securityHeaders]
+
+    # Downloads
+    qbittorrent:
+      rule: 'Host(`qbittorrent.{{ env "TMPL_ROOT_DOMAIN" }}`)'
+      service: qbittorrent
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
+      middlewares: [securityHeaders]
+
+    # Media
+    jellyfin:
+      rule: 'Host(`jellyfin.{{ env "TMPL_ROOT_DOMAIN" }}`)'
+      service: jellyfin
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
+      middlewares: [securityHeaders]
+
+    seer:
+      rule: 'Host(`seer.{{ env "TMPL_ROOT_DOMAIN" }}`)'
+      service: seer
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
+      middlewares: [securityHeaders]
+
+    # Utilities
+    it-tools:
+      rule: 'Host(`it-tools.{{ env "TMPL_ROOT_DOMAIN" }}`)'
+      service: it-tools
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
+      middlewares: [securityHeaders]
+
+    filebrowser:
+      rule: 'Host(`filebrowser.{{ env "TMPL_ROOT_DOMAIN" }}`)'
+      service: filebrowser
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
+      middlewares: [securityHeaders]
+
+    freshrss:
+      rule: 'Host(`freshrss.{{ env "TMPL_ROOT_DOMAIN" }}`)'
+      service: freshrss
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
+      middlewares: [securityHeaders]
+
+    stirling-pdf:
+      rule: 'Host(`pdf.{{ env "TMPL_ROOT_DOMAIN" }}`)'
+      service: stirling-pdf
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
+      middlewares: [securityHeaders]
+
+    wallabag:
+      rule: 'Host(`wallabag.{{ env "TMPL_ROOT_DOMAIN" }}`)'
+      service: wallabag
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
+      middlewares: [securityHeaders]
+
+    nginx-static:
+      rule: 'Host(`files.{{ env "TMPL_ROOT_DOMAIN" }}`)'
+      service: nginx-static
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
+      middlewares: [securityHeaders]
+
+    # Nextcloud + Collabora
+    nextcloud:
+      rule: 'Host(`nextcloud.{{ env "TMPL_ROOT_DOMAIN" }}`)'
+      service: nextcloud
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
+      middlewares: [nextcloud-redirectregex, securityHeaders]
+
+    collabora:
+      rule: 'Host(`collabora.{{ env "TMPL_ROOT_DOMAIN" }}`)'
+      service: collabora
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
+      middlewares: [securityHeaders]
+
+  services:
+    sonarr:
+      loadBalancer:
+        servers:
+          - url: "http://sonarr:8989"
+        healthCheck:
+          path: /ping
+          interval: 10s
+          timeout: 3s
+
+    radarr:
+      loadBalancer:
+        servers:
+          - url: "http://radarr:7878"
+        healthCheck:
+          path: /ping
+          interval: 10s
+          timeout: 3s
+
+    lidarr:
+      loadBalancer:
+        servers:
+          - url: "http://lidarr:8686"
+        healthCheck:
+          path: /ping
+          interval: 10s
+          timeout: 3s
+
+    bazarr:
+      loadBalancer:
+        servers:
+          - url: "http://bazarr:6767"
+        healthCheck:
+          path: /ping
+          interval: 10s
+          timeout: 3s
+
+    prowlarr:
+      loadBalancer:
+        servers:
+          - url: "http://prowlarr:9696"
+        healthCheck:
+          path: /ping
+          interval: 10s
+          timeout: 3s
+
+    qbittorrent:
+      loadBalancer:
+        servers:
+          - url: "http://qbittorrent:8080"
+        healthCheck:
+          path: /
+          interval: 15s
+          timeout: 5s
+
+    jellyfin:
+      loadBalancer:
+        servers:
+          - url: "http://jellyfin:8096"
+        healthCheck:
+          path: /health
+          interval: 10s
+          timeout: 3s
+
+    seer:
+      loadBalancer:
+        servers:
+          - url: "http://seer:5055"
+        healthCheck:
+          path: /
+          interval: 10s
+          timeout: 3s
+
+    it-tools:
+      loadBalancer:
+        servers:
+          - url: "http://it_tools:80"
+        healthCheck:
+          path: /
+          interval: 10s
+          timeout: 3s
+
+    filebrowser:
+      loadBalancer:
+        servers:
+          - url: "http://filebrowser:80"
+        healthCheck:
+          path: /
+          interval: 10s
+          timeout: 3s
+
+    freshrss:
+      loadBalancer:
+        servers:
+          - url: "http://freshrss:80"
+        healthCheck:
+          path: /
+          interval: 10s
+          timeout: 3s
+
+    stirling-pdf:
+      loadBalancer:
+        servers:
+          - url: "http://stirling_pdf:8080"
+        healthCheck:
+          path: /
+          interval: 10s
+          timeout: 3s
+
+    wallabag:
+      loadBalancer:
+        servers:
+          - url: "http://wallabag:80"
+        healthCheck:
+          path: /
+          interval: 10s
+          timeout: 3s
+
+    nginx-static:
+      loadBalancer:
+        servers:
+          - url: "http://nginx_static:8080"
+        healthCheck:
+          path: /
+          interval: 10s
+          timeout: 3s
+
+    nextcloud:
+      loadBalancer:
+        servers:
+          - url: "http://nextcloud_app:80"
+        healthCheck:
+          path: /status.php
+          interval: 10s
+          timeout: 5s
+
+    collabora:
+      loadBalancer:
+        servers:
+          - url: "https://collabora:9980"
+        healthCheck:
+          path: /
+          interval: 10s
+          timeout: 3s

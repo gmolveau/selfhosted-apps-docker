@@ -40,10 +40,6 @@ services:
       - TZ=Europe/Paris
       - PUID=${PUID:?}
       - PGID=${PGID:?}
-      # NGINX + LETSENCRYPT
-      - VIRTUAL_PORT=8686
-      - VIRTUAL_HOST=${APP_DOMAIN:?}
-      - LETSENCRYPT_HOST=${APP_DOMAIN:?}
       # NOTE: fix for read-only filesystems, see:
       #       https://stackoverflow.com/questions/74447989/failed-to-create-coreclr-hresult-0x80004005#comment131446515_74447989
       - COMPlus_EnableDiagnostics="0"

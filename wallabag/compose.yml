@@ -31,13 +31,9 @@ services:
     environment:
       # GENERAL
       - TZ=Europe/Paris
-      # NGINX + LETSENCRYPT
-      - VIRTUAL_PORT=80
-      - VIRTUAL_HOST=${APP_DOMAIN}
-      - LETSENCRYPT_HOST=${APP_DOMAIN}
       # APP
       - SYMFONY__ENV__FROM_EMAIL=${SYMFONY__ENV__FROM_EMAIL}
-      - SYMFONY__ENV__DOMAIN_NAME=${SYMFONY__ENV__DOMAIN_NAME}
+      - SYMFONY__ENV__DOMAIN_NAME=https://wallabag.${ROOT_DOMAIN:?}
     volumes:
       - ./volumes/wallabag_images:/var/www/wallabag/web/assets/images
       - ./volumes/wallabag_data:/var/www/wallabag/data

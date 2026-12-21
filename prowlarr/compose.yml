@@ -37,11 +37,6 @@ services:
       - TZ=Europe/Paris
       - PUID=${PUID:?}
       - PGID=${PUID:?}
-      # NGINX + LETSENCRYPT
-      - VIRTUAL_PORT=9696
-      - VIRTUAL_HOST=${APP_DOMAIN:?}
-      - LETSENCRYPT_HOST=${APP_DOMAIN:?}
-      # APP
       # VPN
       - http_proxy=http://gluetun:8888
       - https_proxy=http://gluetun:8888

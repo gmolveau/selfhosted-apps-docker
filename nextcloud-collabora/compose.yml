@@ -79,9 +79,6 @@ services:
     environment:
       # General
       - TZ=Europe/Paris
-      # nginx + letsencrypt
-      - VIRTUAL_HOST=${NEXTCLOUD_DOMAIN}
-      - LETSENCRYPT_HOST=${NEXTCLOUD_DOMAIN}
       # app
       - MYSQL_HOST=nextcloud_db # name of the service
       - MYSQL_PASSWORD=${MYSQL_PASSWORD}
@@ -117,13 +114,8 @@ services:
     environment:
       # General
       - TZ=Europe/Paris
-      # nginx + letsencrypt
-      - VIRTUAL_PROTO=https
-      - VIRTUAL_PORT=9980
-      - VIRTUAL_HOST=${COLLABORA_DOMAIN}
-      - LETSENCRYPT_HOST=${COLLABORA_DOMAIN}
       # app
-      - domain=${NEXTCLOUD_DOMAIN}
+      - domain=nextcloud.${ROOT_DOMAIN:?}
     networks:
       - proxy
 
