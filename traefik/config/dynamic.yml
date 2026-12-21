@@ -7,6 +7,12 @@ tls:
       minVersion: VersionTLS13
 
 http:
+  serversTransports:
+    # NOTE: used only by backends serving HTTPS with a self-signed certificate
+    #       (collabora); skips TLS verification for internal health checks
+    insecureTransport:
+      insecureSkipVerify: true
+
   middlewares:
     securityHeaders:
       headers:
@@ -293,10 +299,8 @@ http:
       loadBalancer:
         servers:
           - url: "http://nginx_static:8080"
-        healthCheck:
-          path: /
-          interval: 10s
-          timeout: 3s
+        # NOTE: no healthCheck — every path requires basic auth, so the
+        #       unauthenticated probe would always fail with 401
 
     nextcloud:
       loadBalancer:
@@ -309,6 +313,7 @@ http:
 
     collabora:
       loadBalancer:
+        serversTransport: insecureTransport
         servers:
           - url: "https://collabora:9980"
         healthCheck:
