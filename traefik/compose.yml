@@ -17,6 +17,11 @@ services:
       - ALL
     cap_add:
       - NET_BIND_SERVICE # NOTE: traefik listens on ports privileged ports 80/443
+      # NOTE: required to create/write acme.json in the letsencrypt volume,
+      #       which is owned by the host user (UID 1000), not root
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
     ports:
       - "80:80"
       - "443:443"
