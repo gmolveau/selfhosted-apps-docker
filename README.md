@@ -1,10 +1,40 @@
 # Docker Home Server
 
-## nginx reverse proxy with letsencrypt companion
+## Configuration
 
-- reverse-proxy : <https://github.com/nginx-proxy/nginx-proxy/>
-- custom nginx-proxy container with increased request body size
+Copy `example.env` to `.env` at the repo root and set:
+
+```bash
+ROOT_DOMAIN=example.com          # All services are exposed as <service>.${ROOT_DOMAIN}
+LETSENCRYPT_EMAIL=you@example.com
+PUID=1000
+PGID=1000
+TRAEFIK_BASIC_AUTH=admin:$$apr1$$...  # htpasswd -nb admin YOUR_PASSWORD
+```
+
+The `justfile` loads this file automatically (`set dotenv-load := true`). Each service
+can still have its own `.env` for service-specific variables (API keys, passwords, etc.).
+
+## Usage
+
+```bash
+just up              # Start all services in order
+just down            # Stop all services in reverse order
+just up-one sonarr   # Start a single service
+just down-one sonarr # Stop a single service
+just logs traefik    # Follow logs for a service
+just pull            # Pull latest images for all services
+just validate        # Validate all compose files
+```
+
+## Traefik reverse proxy with Let's Encrypt
+
+- reverse-proxy : <https://traefik.io/traefik/>
+- automatic HTTPS with Let's Encrypt (HTTP challenge)
 - with a dedicated docker network `proxy`
+- routing configured via a centralized dynamic file (`traefik/config/dynamic.yml`)
+- no Docker socket required — file provider only
+- all subdomains derived from `ROOT_DOMAIN` (e.g. `sonarr.example.com`, `radarr.example.com`)
 
 ## media + `*arr` stack
 
@@ -18,18 +48,37 @@
 - `qBittorrent` — the torrent client that does the downloading through Gluetun's HTTP proxy
 - `Gluetun` — VPN container that other containers route their traffic through
 - `Jellyfin` — open source media server that organizes and streams your movies/shows/music to any device
-- `Plex` — media server that organizes and streams your movies/shows/music to any device
+
+## Adding a new service behind Traefik
+
+1. Add the service to the `proxy` network in its `compose.yml`
+2. Add a router and service entry in `traefik/config/dynamic.yml`:
+
+```yml
+http:
+  routers:
+    my-service:
+      rule: 'Host(`my-service.{{ env "TMPL_ROOT_DOMAIN" }}`)'
+      service: my-service
+      entryPoints: [websecure]
+      tls:
+        certResolver: le
+      middlewares: [securityHeaders]
+  services:
+    my-service:
+      loadBalancer:
+        servers:
+          - url: "http://my_service_container:80"
+```
+
+3. If the service needs its own domain for internal config, reference it in its `compose.yml`:
+
+```yml
+environment:
+  - MY_APP_URL=https://my-service.${ROOT_DOMAIN:?}
+```
 
 ## Docker compose guidelines example
-
-- `.env` file
-
-```bash
-# NGINX + LETSENCRYPT
-APP_DOMAIN=SERVICE.CHANGE_ME.COM
-
-# APP
-```
 
 - create a `./volumes/CHANGE_ME/.gitkeep` file for each local volume required
 
@@ -47,11 +96,7 @@ services:
       - 80
     environment:
       # general
-      - TZ=Europe/Paris
-      # nginx + letsencrypt
-      - VIRTUAL_PORT=80 # same as expose
-      - VIRTUAL_HOST=${APP_DOMAIN}
-      - LETSENCRYPT_HOST=${APP_DOMAIN}
+      - TZ=${TZ:-Europe/Paris}
       # app
     volumes:
       - ./volumes/CHANGE_ME:/CHANGE_ME

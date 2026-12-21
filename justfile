@@ -1,0 +1,66 @@
+# Load root .env — variables are available to all recipes and docker compose
+set dotenv-load
+
+# Apps in startup order (traefik first, it is required by all)
+UP_APPS := "traefik filebrowser freshrss gluetun sonarr radarr lidarr bazarr prowlarr qbittorrent seer it-tools nextcloud-collabora nginx-static jellyfin stirling-pdf wallabag"
+
+# Apps in shutdown order (traefik last)
+DOWN_APPS := "filebrowser freshrss seer sonarr radarr lidarr bazarr prowlarr qbittorrent gluetun it-tools nextcloud-collabora nginx-static jellyfin stirling-pdf wallabag traefik"
+
+# Start all services in order
+up:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for app in {{ UP_APPS }}; do
+        echo "=== Starting $app ==="
+        (cd "$app" && \
+            docker compose pull && \
+            docker compose build --pull && \
+            docker compose up --no-build -d)
+    done
+    docker system prune -f
+
+# Stop all services in the configured order
+down:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for app in {{ DOWN_APPS }}; do
+        echo "=== Stopping $app ==="
+        (cd "$app" && docker compose down)
+    done
+    docker system prune -f
+
+# Start a single service (e.g. just up-one sonarr)
+up-one app:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd "{{ app }}" && \
+        docker compose pull && \
+        docker compose build --pull && \
+        docker compose up --no-build -d
+
+# Stop a single service (e.g. just down-one sonarr)
+down-one app:
+    cd "{{ app }}" && docker compose down
+
+# Show logs for a service (e.g. just logs traefik)
+logs app:
+    cd "{{ app }}" && docker compose logs -f
+
+# Pull latest images for all services
+pull:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for app in {{ UP_APPS }}; do
+        echo "=== Pulling $app ==="
+        (cd "$app" && docker compose pull)
+    done
+
+# Validate all compose files
+validate:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for app in {{ UP_APPS }}; do
+        echo "=== Validating $app ==="
+        (cd "$app" && docker compose config -q)
+    done
