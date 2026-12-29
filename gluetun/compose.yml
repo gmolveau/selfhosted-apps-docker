@@ -2,6 +2,7 @@ services:
   gluetun:
     image: docker.io/qmcgaw/gluetun:v3.41.4@sha256:b395fc6795b153dbbbee49e30a44b3684dc111e924d4ccdf0b48d9c42a40a3f6
     container_name: gluetun
+    umask: 077
     restart: on-failure:5
     cpu_count: 4
     mem_limit: 200M
@@ -13,6 +14,9 @@ services:
       - NET_ADMIN
       - CAP_NET_RAW # NOTE: allow ping
       - CHOWN # NOTE: fix /gluetun files ownership
+    security_opt:
+      - no-new-privileges
+    dns_search: [""]
     logging:
       driver: "local"
       options:
@@ -25,6 +29,7 @@ services:
     environment:
       # General
       - TZ=Europe/Paris
+      - VERSION_INFORMATION=off
       # App
       - HTTPPROXY=${HTTPPROXY:-off}
       # Optional HTTP proxy on port 8888; media apps use the shared network namespace.
@@ -38,6 +43,12 @@ services:
       # Nordvpn config
       - SERVER_COUNTRIES=${SERVER_COUNTRIES:-Netherlands}
       - SERVER_CATEGORIES=${SERVER_CATEGORIES:-P2P}
+      # DNS
+      - DNS_SERVER=on
+      - BLOCK_MALICIOUS=on
+      - DNS_UPDATE_PERIOD=24h
+      # VPN health
+      - HEALTH_RESTART_VPN=on
       # Server list updater
       # See https://github.com/qdm12/gluetun-wiki/blob/main/setup/servers.md#update-the-vpn-servers-list
       - UPDATER_PERIOD=24h
