@@ -35,17 +35,11 @@ services:
       - TZ=Europe/Paris
       - PUID=${PUID:?}
       - PGID=${PUID:?}
-      # VPN
-      - http_proxy=http://gluetun:8888
-      - https_proxy=http://gluetun:8888
-      - no_proxy=qbittorrent,flaresolverr,sonarr,radarr,lidarr,readarr,bazarr,unpackerr,localhost,127.0.0.1
     volumes:
       - ./volumes/config:/config
       - ./volumes/blackhole:/blackhole
-    networks:
-      - proxy
-      - vpn
-      - arr
+    # Gluetun is defined in a separate Compose project.
+    network_mode: container:gluetun
 
   flaresolverr:
     container_name: flaresolverr
@@ -63,20 +57,7 @@ services:
     environment:
       # General
       - TZ=Europe/Paris
-      # APP
-      # VPN
-      - http_proxy=http://gluetun:8888
-      - https_proxy=http://gluetun:8888
-      - no_proxy=prowlarr,sonarr,radarr,lidarr,readarr,bazarr,unpackerr,localhost,127.0.0.1
     cap_drop:
       - ALL
-    networks:
-      - vpn
-
-networks:
-  proxy:
-    external: true
-  vpn:
-    external: true
-  arr:
-    external: true
+    # Gluetun is defined in a separate Compose project.
+    network_mode: container:gluetun

@@ -57,8 +57,42 @@ services:
       - ./volumes/letsencrypt:/letsencrypt
       - ./config:/config:ro
     networks:
-      - proxy
+      - traefik-arr
+      - traefik-robots
+      - traefik-filebrowser
+      - traefik-freshrss
+      - traefik-seer
+      - traefik-it-tools
+      - traefik-nextcloud
+      - traefik-collabora
+      - traefik-nginx-static
+      - traefik-jellyfin
+      - traefik-stirling-pdf
+      - traefik-wallabag
 
+# Each backend shares its Traefik network only with Traefik and its own relationships.
 networks:
-  proxy:
-    name: proxy
+  traefik-arr:
+    name: traefik-arr
+  traefik-robots:
+    name: traefik-robots
+  traefik-filebrowser:
+    name: traefik-filebrowser
+  traefik-freshrss:
+    name: traefik-freshrss
+  traefik-seer:
+    name: traefik-seer
+  traefik-it-tools:
+    name: traefik-it-tools
+  traefik-nextcloud:
+    name: traefik-nextcloud
+  traefik-collabora:
+    name: traefik-collabora
+  traefik-nginx-static:
+    name: traefik-nginx-static
+  traefik-jellyfin:
+    name: traefik-jellyfin
+  traefik-stirling-pdf:
+    name: traefik-stirling-pdf
+  traefik-wallabag:
+    name: traefik-wallabag

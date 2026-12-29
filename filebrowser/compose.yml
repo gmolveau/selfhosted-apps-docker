@@ -33,8 +33,8 @@ services:
       - ~/files:/srv
       - ./volumes/database:/database/
     networks:
-      - proxy
+      - traefik-filebrowser
 
 networks:
-  proxy:
+  traefik-filebrowser:
     external: true

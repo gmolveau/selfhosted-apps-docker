@@ -26,8 +26,8 @@ services:
       # General
       - TZ=Europe/Paris
       # App
-      - HTTPPROXY=${HTTPPROXY:-on}
-      # HTTPPROXY exposed on port 8888 by default
+      - HTTPPROXY=${HTTPPROXY:-off}
+      # Optional HTTP proxy on port 8888; media apps use the shared network namespace.
       - HTTPPROXY_STEALTH=${HTTPPROXY_STEALTH:-off}
       - HTTPPROXY_LOG=${HTTPPROXY_LOG:-off}
       - VPN_SERVICE_PROVIDER=${VPN_SERVICE_PROVIDER}
@@ -42,14 +42,22 @@ services:
       # See https://github.com/qdm12/gluetun-wiki/blob/main/setup/servers.md#update-the-vpn-servers-list
       - UPDATER_PERIOD=24h
     networks:
-      - vpn
-      - arr
+      traefik-arr:
+        # Outside consumers use these aliases; sibling apps use 127.0.0.1.
+        aliases: &media-app-aliases
+          - sonarr
+          - radarr
+          - lidarr
+          - bazarr
+          - prowlarr
+          - qbittorrent
+      seer-arr:
+        aliases: *media-app-aliases
 
 networks:
-  vpn:
-    driver: bridge
-    name: vpn
-  # Owned by this project so it is created/deleted automatically with gluetun.
-  # Every other compose file references it as external: true.
-  arr:
-    name: arr
+  # Created by traefik/compose.yml.
+  traefik-arr:
+    external: true
+  # Owned by Gluetun; Seerr references it as external.
+  seer-arr:
+    name: seer-arr

@@ -50,8 +50,8 @@ services:
       retries: 4
       start_period: 5s
     networks:
-      - proxy
+      - traefik-robots
 
 networks:
-  proxy:
+  traefik-robots:
     external: true

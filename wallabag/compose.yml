@@ -36,8 +36,8 @@ services:
       - ./volumes/wallabag_images:/var/www/wallabag/web/assets/images
       - ./volumes/wallabag_data:/var/www/wallabag/data
     networks:
-      - proxy
+      - traefik-wallabag
 
 networks:
-  proxy:
+  traefik-wallabag:
     external: true

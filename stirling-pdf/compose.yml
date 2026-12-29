@@ -39,8 +39,8 @@ services:
       - ./volumes/configs:/configs
       - ./volumes/storage:/storage
     networks:
-      - proxy
+      - traefik-stirling-pdf
 
 networks:
-  proxy:
+  traefik-stirling-pdf:
     external: true

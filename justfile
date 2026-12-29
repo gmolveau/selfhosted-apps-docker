@@ -5,11 +5,11 @@ set dotenv-load
 default:
     @just --list
 
-# Apps in startup order (traefik first, it is required by all)
+# Apps in startup order (traefik networks first; gluetun before media consumers)
 UP_APPS := "traefik robots filebrowser freshrss gluetun sonarr radarr lidarr bazarr prowlarr qbittorrent seer it-tools nextcloud-collabora nginx-static jellyfin stirling-pdf wallabag"
 
-# Apps in shutdown order (traefik last)
-DOWN_APPS := "filebrowser freshrss seer sonarr radarr lidarr bazarr prowlarr qbittorrent gluetun it-tools nextcloud-collabora nginx-static jellyfin stirling-pdf wallabag robots traefik"
+# Apps in shutdown order (clients before network owners; traefik last)
+DOWN_APPS := "filebrowser freshrss jellyfin seer sonarr radarr lidarr bazarr prowlarr qbittorrent gluetun it-tools nextcloud-collabora nginx-static stirling-pdf wallabag robots traefik"
 
 # Start all services in order
 up:

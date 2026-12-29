@@ -36,8 +36,8 @@ services:
     expose:
       - 80
     networks:
-      - proxy
+      - traefik-freshrss
 
 networks:
-  proxy:
+  traefik-freshrss:
     external: true

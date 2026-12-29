@@ -30,10 +30,6 @@ services:
       - TZ=Europe/Paris
       - PUID=${PUID:?}
       - PGID=${PGID:?}
-      # VPN
-      - http_proxy=http://gluetun:8888
-      - https_proxy=http://gluetun:8888
-      - no_proxy=prowlarr,flaresolverr,sonarr,radarr,lidarr,bazarr,unpackerr,localhost,127.0.0.1
     volumes:
       - ./volumes/config:/config
       # Keep paths consistent with the *arr containers, which also mount
@@ -54,15 +50,5 @@ services:
       timeout: 5s
       retries: 20
       start_period: 30s
-    networks:
-      - proxy
-      - vpn
-      - arr
-
-networks:
-  proxy:
-    external: true
-  vpn:
-    external: true
-  arr:
-    external: true
+    # Gluetun is defined in a separate Compose project.
+    network_mode: container:gluetun

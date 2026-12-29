@@ -60,11 +60,12 @@ services:
       - JELLYFIN_CACHE_DIR=/config/cache
       - JELLYFIN_PublishedServerUrl=https://jellyfin.${ROOT_DOMAIN:?}
     networks:
-      - proxy
-      - arr
+      - traefik-jellyfin
+      - seer-jellyfin
 
 networks:
-  proxy:
+  traefik-jellyfin:
     external: true
-  arr:
+  # Created by seer/compose.yml, which starts before Jellyfin.
+  seer-jellyfin:
     external: true

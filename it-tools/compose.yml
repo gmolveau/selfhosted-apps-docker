@@ -27,8 +27,8 @@ services:
       # General
       - TZ=Europe/Paris
     networks:
-      - proxy
+      - traefik-it-tools
 
 networks:
-  proxy:
+  traefik-it-tools:
     external: true

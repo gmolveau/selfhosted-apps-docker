@@ -41,12 +41,5 @@ services:
       timeout: 4s
       retries: 4
       start_period: 5s
-    networks:
-      - proxy
-      - arr
-
-networks:
-  proxy:
-    external: true
-  arr:
-    external: true
+    # Gluetun is defined in a separate Compose project.
+    network_mode: container:gluetun

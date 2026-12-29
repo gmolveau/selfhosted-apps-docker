@@ -85,8 +85,9 @@ services:
     volumes:
       - ./volumes/nextcloud_data:/var/www/html
     networks:
-      - proxy
+      - traefik-nextcloud
       - nextcloud
+      - nextcloud-collabora
 
   collabora:
     container_name: collabora
@@ -115,13 +116,19 @@ services:
       # app
       - domain=nextcloud.${ROOT_DOMAIN:?}
     networks:
-      - proxy
+      - traefik-collabora
+      - nextcloud-collabora
 
 networks:
-  proxy:
+  traefik-nextcloud:
+    external: true
+  traefik-collabora:
     external: true
   nextcloud:
     name: nextcloud
+  nextcloud-collabora:
+    name: nextcloud-collabora
+    internal: true
 ### FAQ
 ## nextcloud client "grant access" hangs forever :
 # https://help.nextcloud.com/t/connection-wizard-is-looping-between-log-in-and-grant-access/46809/6

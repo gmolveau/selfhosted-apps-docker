@@ -41,12 +41,5 @@ services:
       # NOTE: fix for read-only filesystems, see:
       #       https://stackoverflow.com/questions/74447989/failed-to-create-coreclr-hresult-0x80004005#comment131446515_74447989
       - COMPlus_EnableDiagnostics="0"
-    networks:
-      - proxy
-      - arr
-
-networks:
-  proxy:
-    external: true
-  arr:
-    external: true
+    # Gluetun is defined in a separate Compose project.
+    network_mode: container:gluetun

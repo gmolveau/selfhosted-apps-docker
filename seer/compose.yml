@@ -39,11 +39,16 @@ services:
     volumes:
       - ./volumes/config:/app/config
     networks:
-      - proxy
-      - arr
+      - traefik-seer
+      - seer-arr
+      - seer-jellyfin
 
 networks:
-  proxy:
+  traefik-seer:
     external: true
-  arr:
+  seer-arr:
     external: true
+  # Created here because Seerr starts before Jellyfin; Jellyfin references it externally.
+  seer-jellyfin:
+    name: seer-jellyfin
+    internal: true
