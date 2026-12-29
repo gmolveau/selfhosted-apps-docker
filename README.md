@@ -28,6 +28,7 @@ just down            # Stop all services (Traefik last)
 just up-one sonarr   # Pull/build and start a single service
 just down-one sonarr # Stop a single service
 just logs traefik    # Follow logs for a service
+just vpn-check       # Check Gluetun health and host/VPN public IPv4 addresses
 just pull            # Pull latest images for all services
 just validate        # Validate all compose files
 ```

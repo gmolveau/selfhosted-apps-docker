@@ -31,6 +31,20 @@ The script requires [uv](https://docs.astral.sh/uv/) and reads the token from
 `gluetun/.env`. Put the printed private key in `WIREGUARD_PRIVATE_KEY` and keep both
 values secret.
 
+## Check
+
+From the repository root, run:
+
+```bash
+just vpn-check
+```
+
+The recipe checks Gluetun's health and compares the host and Gluetun public IPv4
+addresses using [api.ipify.org](https://api.ipify.org/). Different addresses are
+expected; matching addresses produce an error. Running the check discloses both
+addresses to that service. This is a point-in-time IPv4 check, not an exhaustive
+DNS or IPv6 leak test.
+
 ## Start
 
 From the repository root:

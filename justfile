@@ -50,6 +50,33 @@ down-one app:
 logs app:
     cd "{{ app }}" && docker compose logs -f
 
+# Check Gluetun health and compare host/VPN public IPv4 addresses
+vpn-check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! docker inspect gluetun >/dev/null 2>&1; then
+        echo "ERROR: gluetun container not found; start it with 'just up-one gluetun'." >&2
+        exit 1
+    fi
+    if ! docker exec gluetun /gluetun-entrypoint healthcheck >/dev/null 2>&1; then
+        echo "ERROR: gluetun is not healthy; check 'docker logs gluetun'." >&2
+        exit 1
+    fi
+    if ! host_ip="$(curl -4fsS --max-time 10 https://api.ipify.org)"; then
+        echo "ERROR: could not determine the host public IPv4." >&2
+        exit 1
+    fi
+    if ! vpn_ip="$(docker exec gluetun wget -4 -qO- -T 10 https://api.ipify.org)"; then
+        echo "ERROR: could not determine Gluetun's public IPv4." >&2
+        exit 1
+    fi
+    printf 'Host public IPv4: %s\nVPN public IPv4:  %s\n' "$host_ip" "$vpn_ip"
+    if [[ "$host_ip" == "$vpn_ip" ]]; then
+        echo "ERROR: addresses match; traffic may be bypassing the VPN." >&2
+        exit 1
+    fi
+    echo "OK: gluetun is healthy and its public IPv4 differs from the host."
+
 # Pull latest images for all services
 pull:
     #!/usr/bin/env bash
