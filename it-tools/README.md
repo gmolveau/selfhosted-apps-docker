@@ -9,7 +9,7 @@ service-specific `.env` file.
 ## Start
 
 Set `ROOT_DOMAIN` in the root `.env` and start Traefik first to create the external
-`proxy` network. Then, from the repository root:
+`traefik-it-tools` network. Then, from the repository root:
 
 ```bash
 just up-one it-tools

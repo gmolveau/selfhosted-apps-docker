@@ -24,8 +24,8 @@ certificate internally; Traefik is configured to skip verification for that back
 
 ## Start
 
-Start Traefik first to create the external `proxy` network. Then, from the repository
-root:
+Start Traefik first to create the external `traefik-nextcloud` and
+`traefik-collabora` networks. Then, from the repository root:
 
 ```bash
 just up-one nextcloud-collabora
@@ -34,7 +34,9 @@ just up-one nextcloud-collabora
 - Nextcloud: `https://nextcloud.${ROOT_DOMAIN}`
 - Collabora: `https://collabora.${ROOT_DOMAIN}`
 
-Running `just up` handles the startup order automatically.
+Running `just up` handles the startup order automatically. Nextcloud and Collabora
+communicate over the internal `nextcloud-collabora` network, separately from Traefik
+and the MariaDB-only `nextcloud` network.
 
 ## Upgrading MariaDB (major version)
 

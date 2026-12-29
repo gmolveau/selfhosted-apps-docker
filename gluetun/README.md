@@ -1,9 +1,11 @@
 # Gluetun
 
-[Gluetun](https://github.com/qdm12/gluetun) provides the VPN connection used by
-qBittorrent, Prowlarr, and FlareSolverr through its internal HTTP proxy at
-`gluetun:8888`. It also owns the external `vpn` and `arr` networks used by the media
-stack. It does not expose a WebUI through Traefik.
+[Gluetun](https://github.com/qdm12/gluetun) provides the VPN connection and shared
+network namespace used by qBittorrent, Prowlarr, FlareSolverr, Sonarr, Radarr, Lidarr,
+and Bazarr. Dedicated `traefik-arr` and `seer-arr` networks provide aliases to
+Traefik and Seerr; sibling apps use `127.0.0.1`. Gluetun does not expose a WebUI
+through Traefik. The legacy HTTP proxy is disabled by default; set `HTTPPROXY=on` in
+`gluetun/.env` only if an external consumer still needs it.
 
 ## Configuration
 
@@ -34,9 +36,28 @@ values secret.
 From the repository root:
 
 ```bash
+just up-one traefik
 just up-one gluetun
 ```
 
-Start Gluetun before qBittorrent, Prowlarr, and the *arr services so their external
-networks and VPN proxy are available. Running `just up` handles the startup order
-automatically.
+Traefik creates the dedicated `traefik-*` networks, including `traefik-arr`; Gluetun
+creates `seer-arr`. Start Gluetun before qBittorrent, Prowlarr,
+FlareSolverr, and the *arr services. After recreating Gluetun, recreate all of those
+consumers so they rejoin its network namespace. Running `just up` and `just down`
+handles the order automatically.
+
+When migrating from the old proxy-based configuration, use a full restart to avoid
+old containers and Gluetun's new aliases answering the same hostnames temporarily:
+
+```bash
+just down
+```
+
+The old `arr`, `vpn`, and `proxy` networks are no longer used by this repository.
+Remove any that exist only if no external containers still need them, then start the
+stack:
+
+```bash
+docker network rm arr vpn proxy
+just up
+```

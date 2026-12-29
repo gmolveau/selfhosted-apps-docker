@@ -21,9 +21,10 @@ From the repository root:
 just up-one lidarr
 ```
 
-Start Traefik and Gluetun first so the external `proxy` and `arr` networks exist.
-Running `just up` handles the startup order automatically.
+Start Traefik and Gluetun first. This service shares Gluetun's network namespace, so
+recreate it after recreating Gluetun. Running `just up` handles the startup order
+automatically.
 
 The WebUI is available at `https://lidarr.${ROOT_DOMAIN}`. To use qBittorrent as a
-download client, use host `qbittorrent`, port `8080`, and a save path under `/data`,
-such as `/data/downloads`.
+download client, use host `127.0.0.1`, port `8080`, and a save path under `/data`,
+such as `/data/downloads`. Lidarr and qBittorrent share the same network namespace.

@@ -38,10 +38,14 @@ just validate        # Validate all compose files
 
 - reverse-proxy : <https://traefik.io/traefik/>
 - automatic HTTPS with Let's Encrypt (HTTP challenge)
-- with a dedicated docker network `proxy`
+- with dedicated per-backend `traefik-*` Docker networks, including `traefik-arr`
+  for apps sharing Gluetun's network namespace
 - routing configured via a centralized dynamic file (`traefik/config/dynamic.yml`)
 - no Docker socket required — file provider only
 - public service hostnames derived from `ROOT_DOMAIN` (e.g. `sonarr.example.com`, `radarr.example.com`), with aliases such as `tools`, `pdf`, and `files` configured in the dynamic file
+
+After migrating and fully stopping the stack, remove the legacy `proxy` network with
+`docker network rm proxy` if no external containers still use it.
 
 ## Search engine crawler blocking
 
@@ -57,10 +61,16 @@ just validate        # Validate all compose files
 - `Radarr` — same as Sonarr but for movies
 - `Lidarr` — same concept but for music
 - `Bazarr` — auto-downloads subtitles for Sonarr/Radarr media
-- `qBittorrent` — torrent client that downloads through Gluetun's HTTP proxy
-- `Gluetun` — VPN container used by qBittorrent, Prowlarr, and FlareSolverr
+- `qBittorrent` — torrent client that downloads through Gluetun
+- `Gluetun` — VPN container and shared network namespace for the download/*arr apps
 - `Jellyfin` — open-source media server for movies, shows, music, and more
 - `Seerr` (in `seer/`) — media request management for Jellyfin and the *arr stack
+
+qBittorrent, Prowlarr, FlareSolverr, Sonarr, Radarr, Lidarr, and Bazarr use
+`network_mode: container:gluetun`. Sibling apps connect through `127.0.0.1`; Traefik,
+Seerr, and Jellyfin use Gluetun's aliases on dedicated media networks. Start Gluetun
+before these apps and recreate the apps after recreating Gluetun; `just up` and
+`just down` preserve that order.
 
 ### Other applications
 
@@ -74,9 +84,12 @@ just validate        # Validate all compose files
 
 ## Adding a new service behind Traefik
 
-1. Create the service's `compose.yml`, attach it to the `proxy` network, and add its
-   directory to `UP_APPS` and `DOWN_APPS` in the root `justfile`
-2. Add a router and service entry in `traefik/config/dynamic.yml`:
+1. Create the service's `compose.yml`, attach it to a new external
+   `traefik-my-service` network, and add its directory to `UP_APPS` and `DOWN_APPS` in
+   the root `justfile`
+2. Add `traefik-my-service` to both the Traefik service and the top-level networks in
+   `traefik/compose.yml`, then add a router and service entry in
+   `traefik/config/dynamic.yml`:
 
 ```yml
 http:
@@ -132,10 +145,10 @@ services:
     volumes:
       - ./volumes/change_me:/change_me
     networks:
-      - proxy
+      - traefik-change-me
 
 networks:
-  proxy:
+  traefik-change-me:
     external: true
 ```
 

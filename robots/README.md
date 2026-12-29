@@ -21,8 +21,8 @@ Set `ROOT_DOMAIN`, `PUID`, and `PGID` in the root `.env` (see `../example.env`).
 `config/robots.txt` to change the crawler policy; Nginx configuration is in
 `config/default.conf`.
 
-Start Traefik first to create the external `proxy` network. Then, from the repository
-root:
+Start Traefik first to create the external `traefik-robots` network. Then, from the
+repository root:
 
 ```bash
 just up-one robots

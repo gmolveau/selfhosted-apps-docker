@@ -22,8 +22,10 @@ From the repository root:
 just up-one bazarr
 ```
 
-Start Traefik and Gluetun first so the external `proxy` and `arr` networks exist.
-Running `just up` handles the startup order automatically.
+Start Traefik and Gluetun first. This service shares Gluetun's network namespace, so
+recreate it after recreating Gluetun. Running `just up` handles the startup order
+automatically.
 
-The WebUI is available at `https://bazarr.${ROOT_DOMAIN}`. Connect Bazarr to Sonarr
-and Radarr in its settings, using the same `/data` paths as those applications.
+The WebUI is available at `https://bazarr.${ROOT_DOMAIN}`. Since all three apps share
+one network namespace, connect Bazarr to Sonarr at `http://127.0.0.1:8989` and Radarr
+at `http://127.0.0.1:7878`, using the same `/data` paths as those applications.

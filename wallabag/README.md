@@ -23,8 +23,8 @@ Ensure both directories are writable by Wallabag's internal web user.
 
 ## Start
 
-Start Traefik first to create the external `proxy` network. Then, from the repository
-root:
+Start Traefik first to create the external `traefik-wallabag` network. Then, from the
+repository root:
 
 ```bash
 just up-one wallabag

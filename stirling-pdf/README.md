@@ -21,8 +21,8 @@ Ensure both directories are writable by `PUID:PGID`.
 
 ## Start
 
-Start Traefik first to create the external `proxy` network. Then, from the repository
-root:
+Start Traefik first to create the external `traefik-stirling-pdf` network. Then, from
+the repository root:
 
 ```bash
 just up-one stirling-pdf

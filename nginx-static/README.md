@@ -22,8 +22,8 @@ readable by the configured `PUID`, and ensure `~/files` exists.
 
 ## Start
 
-Start Traefik first to create the external `proxy` network. Then, from the repository
-root:
+Start Traefik first to create the external `traefik-nginx-static` network. Then, from
+the repository root:
 
 ```bash
 just up-one nginx-static
