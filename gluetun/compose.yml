@@ -45,10 +45,10 @@ services:
       - SERVER_CATEGORIES=${SERVER_CATEGORIES:-P2P}
       # DNS
       - DNS_SERVER=on
-      - BLOCK_MALICIOUS=on
-      - DNS_UPDATE_PERIOD=24h
+      - BLOCK_MALICIOUS=off
+      - DNS_UPDATE_PERIOD=0
       # VPN health
-      - HEALTH_RESTART_VPN=on
+      - HEALTH_RESTART_VPN=off
       # Server list updater
       # See https://github.com/qdm12/gluetun-wiki/blob/main/setup/servers.md#update-the-vpn-servers-list
       - UPDATER_PERIOD=24h
