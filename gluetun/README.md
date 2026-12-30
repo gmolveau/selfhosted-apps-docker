@@ -55,10 +55,16 @@ just up-one gluetun
 ```
 
 Traefik creates the dedicated `traefik-*` networks, including `traefik-arr`; Gluetun
-creates `seer-arr`. Start Gluetun before qBittorrent, Prowlarr,
-FlareSolverr, and the *arr services. After recreating Gluetun, recreate all of those
-consumers so they rejoin its network namespace. Running `just up` and `just down`
-handles the order automatically.
+creates `seer-arr`. Start Gluetun before qBittorrent, Prowlarr, FlareSolverr, the
+*arr services, and Seerr. After recreating Gluetun, recreate all of those consumers
+so they rejoin its network namespace or networks.
+
+`just up-one gluetun` waits for Gluetun's own health check to pass before returning.
+`just up` and `just up-one <dependent>` enforce the same wait before starting a
+dependent app. The timeout is 300 seconds by default; override it with, for example,
+`just GLUETUN_WAIT_SECONDS=600 up`.
+
+Running `just up` and `just down` handles the order automatically.
 
 When migrating from the old proxy-based configuration, use a full restart to avoid
 old containers and Gluetun's new aliases answering the same hostnames temporarily:
