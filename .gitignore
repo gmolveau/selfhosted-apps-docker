@@ -3,3 +3,4 @@ venv/
 .venv/
 npm_modules/
 TODO
+.secrets
