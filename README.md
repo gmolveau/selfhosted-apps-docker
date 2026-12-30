@@ -25,17 +25,18 @@ require host paths, devices, or local files such as `nginx-static/.htpasswd`.
 just                 # List available commands
 just up              # Pull/build and start all services in order
 just down            # Stop all services (Traefik last)
-just up-one sonarr   # Pull/build and start a single service
+just up-one sonarr   # Pull/build, start, and await a single service's readiness
 just down-one sonarr # Stop a single service
 just logs traefik    # Follow logs for a service
-just wait-gluetun    # Wait for Gluetun's health check (5-minute timeout)
 just vpn-check       # Check Gluetun health and host/VPN public IPv4 addresses
 just pull            # Pull latest images for all services
 just validate        # Validate all compose files
 ```
 
-`just up` also runs `docker system prune -f` after starting the services. To change
-the 300-second Gluetun health-check timeout, run `just GLUETUN_WAIT_SECONDS=600 up`.
+`just up` also runs `docker system prune -f` after starting the services. Startup uses
+Docker Compose's `--wait` option, so each app must be running or healthy before the
+next one starts. To change the 300-second per-app timeout, run
+`just WAIT_TIMEOUT=600 up`.
 
 ## Traefik reverse proxy with Let's Encrypt
 

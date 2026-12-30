@@ -59,10 +59,10 @@ creates `seer-arr`. Start Gluetun before qBittorrent, Prowlarr, FlareSolverr, th
 *arr services, and Seerr. After recreating Gluetun, recreate all of those consumers
 so they rejoin its network namespace or networks.
 
-`just up-one gluetun` waits for Gluetun's own health check to pass before returning.
-`just up` and `just up-one <dependent>` enforce the same wait before starting a
-dependent app. The timeout is 300 seconds by default; override it with, for example,
-`just GLUETUN_WAIT_SECONDS=600 up`.
+`just up-one gluetun` uses Docker Compose's `--wait` option to wait for Gluetun's
+own health check to pass before returning. `just up` starts apps sequentially, so
+Gluetun is healthy before its dependents start. The per-app timeout is 300 seconds
+by default; override it with, for example, `just WAIT_TIMEOUT=600 up`.
 
 Running `just up` and `just down` handles the order automatically.
 
